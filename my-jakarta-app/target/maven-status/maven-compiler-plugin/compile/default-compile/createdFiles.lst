@@ -1,0 +1,10 @@
+web\ProductBean.class
+model\Product.class
+model\Category.class
+service\CategoryService.class
+service\OrderService.class
+service\ProductService.class
+web\CategoryBean.class
+model\OrderStatus.class
+web\OrderBean.class
+model\Order.class

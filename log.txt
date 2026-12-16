@@ -1,0 +1,75 @@
+git init
+mvn archetype:generate -DgroupId=com.example -DartifactId=my-jakarta-app -DarchetypeArtifactId=maven-archetype-webapp -DinteractiveMode=false
+mvn clean package
+
+C:\Users\95384\Desktop\АКС\1\my-jakarta-app>psql -h localhost -U appuser -d appdb -f db\init.sql
+Пароль пользователя appuser:
+psql:db/init.sql:5: ЗАМЕЧАНИЕ:  таблица "orders" не существует, пропускается
+DROP TABLE
+psql:db/init.sql:6: ЗАМЕЧАНИЕ:  таблица "products" не существует, пропускается
+DROP TABLE
+psql:db/init.sql:7: ЗАМЕЧАНИЕ:  таблица "categories" не существует, пропускается
+DROP TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 4
+INSERT 0 9
+psql:db/init.sql:75: ОШИБКА:  для символа с последовательностью байт 0x98 из кодировки "WIN1251" нет эквивалента в "UTF8"
+
+C:\Users\95384\Desktop\АКС\1\my-jakarta-app>psql -h localhost -U appuser -d appdb
+SET client_encoding = 'UTF8';
+appdb=> \i db/init.sql
+DROP TABLE
+DROP TABLE
+DROP TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 4
+INSERT 0 9
+INSERT 0 5
+appdb=>
+appdb=> \q
+
+C:\Users\95384\Desktop\АКС\1\my-jakarta-app>mvn clean package
+C:\Users\95384\Desktop\АКС\1\my-jakarta-app>C:\glassfish8\bin\asadmin.bat deploy target\my-jakarta-app.war
+C:\Users\95384\Desktop\АКС\1\my-jakarta-app>C:\glassfish8\bin\asadmin.bat create-jdbc-connection-pool ^
+Продолжить?   --datasourceclassname org.postgresql.ds.PGSimpleDataSource ^
+Продолжить?   --restype javax.sql.DataSource ^
+Продолжить?   --property user=appuser:password=apppassword:serverName=localhost:portNumber=5432:databaseName=appdb ^
+Продолжить?   jdbc/appdbPool
+JDBC connection pool jdbc/appdbPool created successfully.
+Command create-jdbc-connection-pool executed successfully.
+
+C:\Users\95384\Desktop\АКС\1\my-jakarta-app>C:\glassfish8\bin\asadmin.bat create-jdbc-resource ^
+Продолжить?   --connectionpoolid jdbc/appdbPool ^
+Продолжить?   jdbc/appdb
+JDBC resource jdbc/appdb created successfully.
+Command create-jdbc-resource executed successfully.
+
+C:\Users\95384\Desktop\АКС\1\my-jakarta-app>C:\glassfish8\bin\asadmin.bat set resources.jdbc-connection-pool.jdbc/appdbPool.property.password=095109510951
+resources.jdbc-connection-pool.jdbc/appdbPool.property.password=095109510951
+Command set executed successfully.
+
+C:\Users\95384\Desktop\АКС\1\my-jakarta-app>C:\glassfish8\bin\asadmin.bat ping-connection-pool jdbc/appdbPool
+Command ping-connection-pool executed successfully.
+
+C:\Users\95384\Desktop\АКС\1\my-jakarta-app>mvn clean package
+
+C:\Users\95384\Desktop\АКС\1\my-jakarta-app>C:\glassfish8\glassfish\bin\asadmin.bat start-domain C:\glassfish8\glassfish\bin\asadmin.bat
+C:\Users\95384\Desktop\АКС\1\my-jakarta-app>C:\glassfish8\glassfish\bin\asadmin.bat deploy target\my-jakarta-app.war
+Enter the value for the name option> my-jakarta-app
+Application deployed with name my-jakarta-app.
+Command deploy executed successfully.
+
+C:\Users\95384\Desktop\АКС\1\my-jakarta-app>C:\glassfish8\glassfish\bin\asadmin.bat redeploy target\my-jakarta-app.war
+Enter the value for the name option> my-jakarta-app
+Application deployed with name my-jakarta-app.
+Command redeploy executed successfully.
+
+C:\Users\95384\Desktop\АКС\1\my-jakarta-app>
+
+http://localhost:8080/my-jakarta-app/
+
+C:\Users\95384\Desktop\АКС\1\my-jakarta-app>C:\glassfish8\glassfish\bin\asadmin.bat stop-domain

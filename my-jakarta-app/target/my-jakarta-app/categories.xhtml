@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+
+<h:head>
+    <title>Категории</title>
+    <meta charset="UTF-8"/>
+</h:head>
+
+<h:body>
+    <h1>Категории</h1>
+
+    <!-- Глобальные сообщения -->
+    <h:messages globalOnly="true" style="color: green"/>
+
+    <!-- Форма добавления/редактирования -->
+    <h:form id="categoryForm">
+        <h:panelGrid columns="2" cellpadding="5">
+            <h:outputLabel for="name" value="Название:"/>
+            <h:inputText id="name" value="#{categoryBean.current.name}"
+                         required="true" requiredMessage="Введите название"
+                         maxlength="100"/>
+
+            <h:outputLabel for="description" value="Описание:"/>
+            <h:inputTextarea id="description"
+                             value="#{categoryBean.current.description}"
+                             rows="3" cols="40" maxlength="500"/>
+
+            <h:outputLabel value=""/>
+            <h:panelGroup>
+                <h:commandButton value="Сохранить"
+                                 action="#{categoryBean.save}"
+                                 styleClass="btn-primary"/>
+                <h:commandButton value="Отмена"
+                                 action="#{categoryBean.cancelEdit}"
+                                 rendered="#{not empty categoryBean.current.id}"
+                                 immediate="true"/>
+            </h:panelGroup>
+        </h:panelGrid>
+    </h:form>
+
+    <!-- Таблица категорий -->
+    <h:form id="categoryList">
+        <h:dataTable value="#{categoryBean.categories}" var="cat"
+                     border="1" cellpadding="5" styleClass="table">
+
+            <h:column>
+                <f:facet name="header">ID</f:facet>
+                #{cat.id}
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Название</f:facet>
+                #{cat.name}
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Описание</f:facet>
+                #{cat.description}
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Действия</f:facet>
+                <h:commandButton value="Редактировать"
+                                 action="#{categoryBean.edit(cat)}"/>
+                <h:commandButton value="Удалить"
+                                 action="#{categoryBean.delete(cat)}"
+                                 onclick="return confirm('Удалить категорию?');"/>
+            </h:column>
+        </h:dataTable>
+    </h:form>
+
+    <p>
+        <h:link value="На главную" outcome="/index"/>
+    </p>
+</h:body>
+</html>

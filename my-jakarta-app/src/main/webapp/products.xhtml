@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+
+<h:head>
+    <title>Изделия</title>
+    <meta charset="UTF-8"/>
+</h:head>
+
+<h:body>
+    <h1>Изделия</h1>
+
+    <h:messages globalOnly="true" style="color: green"/>
+
+    <h:form id="productForm">
+        <h:panelGrid columns="2" cellpadding="5">
+            <h:outputLabel for="name" value="Название:"/>
+            <h:inputText id="name" value="#{productBean.current.name}"
+                         required="true" maxlength="150"/>
+
+            <h:outputLabel for="description" value="Описание:"/>
+            <h:inputTextarea id="description"
+                             value="#{productBean.current.description}"
+                             rows="3" cols="40" maxlength="500"/>
+
+            <h:outputLabel for="price" value="Цена:"/>
+            <h:inputText id="price" value="#{productBean.current.price}"
+                         required="true">
+                <f:convertNumber type="number" minFractionDigits="2" maxFractionDigits="2"/>
+            </h:inputText>
+
+            <h:outputLabel for="weight" value="Вес (г):"/>
+            <h:inputText id="weight" value="#{productBean.current.weightGrams}"
+                         required="true">
+                <f:convertNumber type="number" integerOnly="true"/>
+            </h:inputText>
+
+            <h:outputLabel for="category" value="Категория:"/>
+            <h:selectOneMenu id="category"
+                             value="#{productBean.selectedCategoryId}"
+                             required="true">
+                <f:selectItem itemLabel="-- выберите --" itemValue=""/>
+                <f:selectItems value="#{productBean.categories}"
+                               var="cat"
+                               itemLabel="#{cat.name}"
+                               itemValue="#{cat.id}"/>
+            </h:selectOneMenu>
+
+            <h:outputLabel value=""/>
+            <h:panelGroup>
+                <h:commandButton value="Сохранить" action="#{productBean.save}"/>
+                <h:commandButton value="Отмена" action="#{productBean.cancelEdit}"
+                                 rendered="#{not empty productBean.current.id}"
+                                 immediate="true"/>
+            </h:panelGroup>
+        </h:panelGrid>
+    </h:form>
+
+    <h:form id="productList">
+        <h:dataTable value="#{productBean.products}" var="p"
+                     border="1" cellpadding="5">
+            <h:column>
+                <f:facet name="header">Название</f:facet>
+                #{p.name}
+            </h:column>
+            <h:column>
+                <f:facet name="header">Категория</f:facet>
+                #{p.category.name}
+            </h:column>
+            <h:column>
+                <f:facet name="header">Цена</f:facet>
+                #{p.price} ₽
+            </h:column>
+            <h:column>
+                <f:facet name="header">Вес</f:facet>
+                #{p.weightGrams} г
+            </h:column>
+            <h:column>
+                <f:facet name="header">Действия</f:facet>
+                <h:commandButton value="Редактировать"
+                                 action="#{productBean.edit(p)}"/>
+                <h:commandButton value="Удалить"
+                                 action="#{productBean.delete(p)}"
+                                 onclick="return confirm('Удалить изделие?');"/>
+            </h:column>
+        </h:dataTable>
+    </h:form>
+
+    <p><h:link value="На главную" outcome="/index"/></p>
+</h:body>
+</html>

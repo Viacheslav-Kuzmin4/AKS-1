@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+
+<h:head>
+    <title>Заказы</title>
+    <meta charset="UTF-8"/>
+    <style>
+        .table { border-collapse: collapse; margin-top: 1em; }
+        .table td, .table th { border: 1px solid #ccc; padding: 6px 10px; }
+        .table th { background: #f0f0f0; }
+        .messages-info { color: green; }
+        .messages-error { color: red; }
+    </style>
+</h:head>
+
+<h:body>
+    <h1>Заказы</h1>
+
+    <!-- Глобальные сообщения (информация/ошибки) -->
+    <h:messages globalOnly="true" infoStyle="color: green" errorStyle="color: red"/>
+
+    <!-- ====================================================== -->
+    <!-- Форма создания нового заказа                           -->
+    <!-- ====================================================== -->
+    <h:form id="orderForm">
+        <h:panelGrid columns="2" cellpadding="5">
+            <h:outputLabel for="customer" value="Клиент:"/>
+            <h:inputText id="customer"
+                         value="#{orderBean.customerName}"
+                         required="true"
+                         requiredMessage="Введите имя клиента"
+                         maxlength="200"/>
+
+            <h:outputLabel for="product" value="Изделие:"/>
+            <h:selectOneMenu id="product"
+                             value="#{orderBean.selectedProductId}"
+                             required="true"
+                             requiredMessage="Выберите изделие">
+                <f:selectItem itemLabel="-- выберите --" itemValue=""/>
+                <f:selectItems value="#{orderBean.products}"
+                               var="p"
+                               itemLabel="#{p.name} (#{p.price} ₽)"
+                               itemValue="#{p.id}"/>
+            </h:selectOneMenu>
+
+            <h:outputLabel for="quantity" value="Количество:"/>
+            <h:inputText id="quantity"
+                         value="#{orderBean.quantity}"
+                         required="true"
+                         requiredMessage="Укажите количество">
+                <f:convertNumber type="number" integerOnly="true"/>
+            </h:inputText>
+
+            <h:outputLabel value=""/>
+            <h:commandButton value="Создать заказ"
+                             action="#{orderBean.create}"/>
+        </h:panelGrid>
+    </h:form>
+
+    <!-- ====================================================== -->
+    <!-- Таблица заказов                                        -->
+    <!-- ====================================================== -->
+    <h:form id="orderList">
+        <h:dataTable value="#{orderBean.orders}"
+                     var="o"
+                     styleClass="table">
+
+            <h:column>
+                <f:facet name="header">ID</f:facet>
+                #{o.id}
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Клиент</f:facet>
+                #{o.customerName}
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Изделие</f:facet>
+                #{o.product.name}
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Кол-во</f:facet>
+                #{o.quantity}
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Сумма</f:facet>
+                #{o.totalPrice} ₽
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Дата</f:facet>
+                <h:outputText value="#{o.orderDate}">
+                    <f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm"/>
+                </h:outputText>
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Статус</f:facet>
+                <h:selectOneMenu value="#{o.status}">
+                    <f:selectItems value="#{orderBean.statuses}"
+                                   var="st"
+                                   itemLabel="#{st}"
+                                   itemValue="#{st}"/>
+                </h:selectOneMenu>
+                <h:commandButton value="Обновить"
+                                 action="#{orderBean.updateStatus(o)}"/>
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Действия</f:facet>
+                <h:commandButton value="Удалить"
+                                 action="#{orderBean.delete(o)}"
+                                 onclick="return confirm('Удалить заказ?');"/>
+            </h:column>
+
+        </h:dataTable>
+    </h:form>
+
+    <p>
+        <h:link value="На главную" outcome="/index"/>
+    </p>
+</h:body>
+</html>
